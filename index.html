@@ -5,391 +5,425 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JE Frios | Controle</title>
     <style>
-        /* Estilos de corpo, container, títulos e botões de filtro */
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #1a202c;
-            color: #e2e8f0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
-            box-sizing: border-box;
-            transition: all 0.3s ease-in-out;
+        :root {
+            --bg: #181c24;
+            --bg2: #232837;
+            --accent: #00b4d8;
+            --accent2: #48cae4;
+            --danger: #ef476f;
+            --success: #06d6a0;
+            --text: #f1f1f1;
+            --text2: #b0b8c1;
+            --border: #31384a;
+            --edit: #ffd166;
+            --edit-hover: #ffe599;
+            --purple: #a259f7;
+            --blue: #48cae4;
+            --green: #06d6a0;
+            --red: #ef476f;
         }
-        .container {
-            background-color: #2d3748;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
-            padding: 24px;
-            max-width: 900px;
-            width: 100%;
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); margin: 0; color: var(--text);}
+        .container { max-width: 950px; margin: 40px auto; background: var(--bg2); border-radius: 14px; box-shadow: 0 4px 24px #0005; padding: 36px 24px 32px 24px;}
+        h1 { text-align: center; color: var(--accent2); letter-spacing: 2px; margin-bottom: 24px;}
+        .adm-bar { text-align: right; margin-bottom: 10px;}
+        .adm-status { color: var(--accent2); font-weight: bold; margin-right: 10px;}
+        .adm-btn, .add-btn, .filter-btn, .edit-table-btn, .delete-btn {
+            background: #2a2e3d;
+            color: var(--text2);
+            box-shadow: 0 2px 8px #0001;
+            transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.15s;
         }
-        h1 {
-            color: #f7fafc;
-            text-align: center;
-            font-size: 2rem;
-            margin-bottom: 24px;
-        }
-        .search-container {
-            margin-bottom: 20px;
-            text-align: center;
-        }
-        #search-input {
-            width: 100%;
-            max-width: 400px;
-            padding: 10px 16px;
-            border-radius: 20px;
-            border: 1px solid #4a5568;
-            background-color: #2d3748;
-            color: #f7fafc;
-            font-size: 1rem;
-            outline: none;
-            transition: border-color 0.3s ease, max-width 0.3s ease;
-            text-align: center;
-        }
-        #search-input::placeholder {
-            color: #a0aec0;
-            text-align: center;
-        }
-        #search-input:focus {
-            border-color: #3b82f6;
-        }
-        .filter-buttons {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-        .filter-btn {
-            padding: 8px 16px;
-            border-radius: 20px;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            color: #f7fafc;
-        }
-        .filter-btn:hover {
-            transform: translateY(-2px);
+        .adm-btn:hover, .add-btn:hover, .filter-btn:hover, .edit-table-btn:hover, .delete-btn:hover {
+            background: #35394a;
+            color: var(--accent2);
+            box-shadow: 0 4px 16px #0002;
+            filter: none;
         }
         .filter-btn.active {
-            box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+            background: var(--accent2);
+            color: #181c24;
+            box-shadow: 0 4px 16px var(--accent2);
         }
-        .filter-btn.red { background-color: #ef4444; }
-        .filter-btn.green { background-color: #22c55e; }
-        .filter-btn.blue { background-color: #3b82f6; }
-        .filter-btn.all { background-color: #a0aec0; }
-        
-        /* Estilos da Tabela */
-        #product-table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: center;
+        /* Moderniza o botão de edição */
+        .edit-table-btn {
+            background: linear-gradient(90deg, #48cae4 0%, #00b4d8 100%);
+            color: #181c24;
+            border: none;
             border-radius: 8px;
-            overflow: hidden;
-            display: table;
-            margin-bottom: 20px;
-        }
-        #product-table th, #product-table td {
-            padding: 12px;
-            border-bottom: 1px solid #4a5568;
-            vertical-align: middle;
-        }
-        #product-table th {
-            background-color: #4a5568;
-            color: #f7fafc;
-            font-weight: 600;
-            text-transform: capitalize;
-            font-size: 0.875rem;
-        }
-        .brand-cell, .name-cell, .code-cell {
-            background-color: #4a5568;
-            color: #f7fafc;
-            border-radius: 4px;
-            padding: 4px 8px;
-            cursor: pointer;
             font-weight: bold;
+            font-size: 1.08rem;
+            padding: 12px 0;
+            box-shadow: 0 2px 8px #0002;
+            transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.15s;
+            letter-spacing: 0.5px;
+            margin-top: 8px;
+            margin-bottom: 8px;
+            width: 100%;
             display: inline-block;
-            transition: background-color 0.3s ease;
         }
-        .brand-cell:hover, .brand-cell.active, .name-cell:hover, .name-cell.active, .code-cell:hover {
-            background-color: #6b7280;
+        .edit-table-btn:hover {
+            background: linear-gradient(90deg, #00b4d8 0%, #48cae4 100%);
+            color: #fff;
+            box-shadow: 0 4px 16px #00b4d844;
+            transform: scale(1.04);
         }
-        .brand-cell.active, .name-cell.active {
-            background-color: #5a6473;
-            box-shadow: 0 0 5px #f7fafc;
-        }
-        #product-table tr:last-child td {
-            border-bottom: none;
-        }
-        #product-table tr:hover {
-            background-color: #3b4557;
-        }
-        .red-text { color: #ef4444; }
-        .green-text { color: #22c55e; }
-        .blue-text { color: #3b82f6; }
-
-        /* Estilos do Modo Mobile (Card View) */
-        .mobile-view #product-table { display: block; }
-        .mobile-view #product-table thead { display: none; }
-        .mobile-view #product-table tbody {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-        .mobile-view #product-table tr {
-            display: block;
-            background-color: #2d3748;
-            border-radius: 12px;
-            border: 1px solid #4a5568;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
-            padding: 16px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-        .mobile-view #product-table tr:hover { transform: scale(1.02); background-color: #3b4557; }
-        .mobile-view #product-table td {
-            display: block;
-            border-bottom: none;
-            padding: 5px 0;
-            text-align: left;
-        }
-        .mobile-view #product-table td:before {
-            content: attr(data-label) ": ";
+        .delete-btn {
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 0;
             font-weight: bold;
-            color: #a0aec0;
-            margin-right: 5px;
-        }
-        .mobile-view #product-table .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #4a5568;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
+            font-size: 1.08rem;
             cursor: pointer;
+            margin-top: 8px;
+            margin-bottom: 8px;
+            transition: background 0.2s;
+            width: 100%;
+            display: inline-block;
+            letter-spacing: 0.5px;
         }
-        .mobile-view #product-table .card-header h3 {
-            margin: 0;
-            font-size: 1.25rem;
-            font-weight: 600;
+        .delete-btn:hover {
+            background: #c82333;
+            color: #fff;
         }
-        .mobile-view #product-table .card-header .card-subtitle {
-            font-weight: 400;
-            font-size: 0.875rem;
-            color: #a0aec0;
-        }
-        .mobile-view #product-table .card-header .card-validity {
-            font-weight: bold;
-        }
-        .mobile-view .brand-cell, .mobile-view .name-cell { padding: 0; background: none; }
-        .mobile-view .brand-cell:hover, .mobile-view .name-cell:hover { background: none; }
-        .mobile-view #product-table .card-body {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.5s ease-out;
-            border-top: 1px solid transparent;
-        }
-        .mobile-view #product-table tr.expanded .card-body {
-            max-height: 500px;
-            border-top: 1px solid #4a5568;
-            padding-top: 10px;
-        }
-        .mobile-view .expand-icon {
-            font-size: 1.5rem;
-            transition: transform 0.3s ease;
-        }
-        .mobile-view tr.expanded .expand-icon { transform: rotate(45deg); }
-        
-        /* Estilos dos Pop-ups (Modals) */
-        .modal, .login-container, .pin-container {
+        .add-btn { display: block; margin: 0 auto 24px auto; font-weight: bold; font-size: 1.1rem; border: none; border-radius: 6px; padding: 12px 32px; cursor: pointer; }
+        .adm-btn { border: none; border-radius: 6px; padding: 7px 18px; font-weight: bold; cursor: pointer; display: inline-block; margin-left: 5px;}
+        .adm-btn.logout { background: var(--danger); color: #fff;}
+        .search-container { display: flex; justify-content: center; margin-bottom: 24px;}
+        #search-input { width: 320px; padding: 10px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 1rem; outline: none; transition: border 0.2s;}
+        #search-input:focus { border: 1.5px solid var(--accent2);}
+        .filter-buttons { display: flex; justify-content: center; gap: 10px; margin-bottom: 28px;}
+        .filter-btn { border: none; padding: 9px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; background: var(--border); font-size: 1rem;}
+        #product-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; background: var(--bg); border-radius: 8px; overflow: hidden;}
+        #product-table th, #product-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left;}
+        #product-table th { background: var(--bg2); color: var(--accent2); font-weight: 600; font-size: 1.05rem;}
+        #product-table tr:last-child td { border-bottom: none;}
+        .purple-text { color: var(--purple); font-weight: bold;}
+        .red-text { color: var(--red); font-weight: bold;}
+        .green-text { color: var(--green); font-weight: bold;}
+        .blue-text { color: var(--blue); font-weight: bold;}
+        .product-name.purple-text, .product-name.red-text, .product-name.green-text, .product-name.blue-text { font-weight: bold; font-size: 1.08rem;}
+        tr:hover { background: #22263a; cursor: pointer;}
+        .days-remaining { font-size: 0.98rem; font-weight: bold; margin-left: 8px;}
+        .days-purple { color: var(--purple);}
+        .days-red { color: var(--red);}
+        .days-green { color: var(--green);}
+        .days-blue { color: var(--blue);}
+        hr { border: none; border-top: 1.5px solid var(--border); margin: 32px 0 18px 0;}
+        .modal-bg {
             display: none;
             position: fixed;
             z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            overflow: auto;
-            background-color: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
+            left: 0; top: 0; width: 100vw; height: 100vh;
+            background: rgba(24,28,36,0.92);
+            align-items: center;
             justify-content: center;
-            align-items: center;
+            overflow: hidden;
         }
-        .modal-content, .login-box, .pin-box {
-            background-color: #2d3748;
-            padding: 20px;
+        .modal-bg.active { display: flex; }
+        .modal {
+            background: var(--bg2);
             border-radius: 12px;
-            border: 1px solid #4a5568;
-            width: 90%;
-            max-width: 400px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-            position: relative;
-            animation: fadeIn 0.3s ease-out;
-            color: #f7fafc;
-            text-align: center;
-        }
-        .modal-header {
+            box-shadow: 0 8px 32px #0007;
+            color: var(--text);
+            animation: popIn 0.2s;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #4a5568;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
+            flex-direction: column;
+            align-items: stretch;
+            box-sizing: border-box;
+            overflow-y: auto;
+            max-height: 95vh;
+            /* Compacto e centralizado no desktop */
+            min-width: 340px;
+            max-width: 400px;
+            width: 100%;
+            padding: 24px 18px 18px 18px;
+            position: relative;
         }
-        .modal-header h2 { margin: 0; font-size: 1.5rem; text-transform: capitalize; }
-        .close-button {
-            color: #a0aec0;
-            font-size: 28px;
+        @keyframes popIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .modal h2 {
+            margin-top: 0;
+            color: var(--accent2);
+            text-align: center;
+            word-break: break-word;
+        }
+        .close-modal {
+            position: absolute;
+            right: 18px;
+            top: 18px;
+            background: none;
+            border: none;
+            color: var(--accent2);
+            font-size: 2rem;
             font-weight: bold;
             cursor: pointer;
-            transition: color 0.3s ease;
+            z-index: 10;
+            line-height: 1;
+            padding: 0;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
         }
-        .close-button:hover, .close-button:focus { color: #f7fafc; }
-        .modal-body p { margin: 10px 0; font-size: 1rem; }
-        .modal-body p strong { color: #a0aec0; }
-
-        /* Estilos do formulário e botões */
-        #product-form label { display: block; margin-top: 10px; color: #a0aec0; text-align: left; }
-        #product-form input, #admin-password, #pin-input {
-            width: 100%;
-            padding: 12px;
-            margin: 15px 0;
+        .close-modal:hover {
+            color: var(--danger);
+            background: none;
+        }
+        #modal-form, #edit-modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 12px;
+        }
+        #modal-form input, #edit-modal-form input {
+            padding: 9px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.2s;
+        }
+        #modal-form input:focus, #edit-modal-form input:focus {
+            border: 1.5px solid var(--accent2);
+        }
+        #modal-form button[type="submit"], #edit-modal-form button[type="submit"] {
+            padding: 12px 0;
             border-radius: 8px;
-            border: 1px solid #4a5568;
-            background-color: #1a202c;
-            color: #f7fafc;
-            box-sizing: border-box;
+            border: none;
+            background: linear-gradient(90deg, #48cae4 0%, #00b4d8 100%);
+            color: #181c24;
+            font-weight: bold;
+            font-size: 1.08rem;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            margin-top: 8px;
+            margin-bottom: 8px;
+            width: 100%;
+            letter-spacing: 0.5px;
+        }
+        #modal-form button[type="submit"]:hover, #edit-modal-form button[type="submit"]:hover {
+            background: linear-gradient(90deg, #00b4d8 0%, #48cae4 100%);
+            color: #fff;
+        }
+        .required-label:after {
+            content: " *";
+            color: var(--danger);
+            font-weight: bold;
+        }
+        .modal .info {
+            color: var(--text2);
+            font-size: 0.95rem;
+            margin-bottom: 8px;
             text-align: center;
         }
-        #pin-input { font-size: 1.5rem; letter-spacing: 0.5rem; }
-        .form-actions { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
-        #save-button, #delete-button, #admin-mode-toggle, #add-product-button, #login-button, .edit-btn {
-            padding: 10px 20px;
+        .details-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 18px 0;
+        }
+        .details-list li {
+            margin-bottom: 10px;
+            font-size: 1.08rem;
+            color: var(--text2);
+        }
+        .details-list span {
+            color: var(--accent2);
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        .delete-btn {
+            background: var(--danger);
+            color: #fff;
             border: none;
             border-radius: 8px;
+            padding: 12px 0;
             font-weight: bold;
+            font-size: 1.08rem;
             cursor: pointer;
-            transition: transform 0.2s ease;
-            white-space: nowrap;
+            margin-top: 8px;
+            margin-bottom: 8px;
+            transition: background 0.2s;
+            width: 100%;
+            display: inline-block;
+            letter-spacing: 0.5px;
         }
-        #save-button { background-color: #22c55e; color: white; }
-        #delete-button { background-color: #ef4444; color: white; }
-        #admin-mode-toggle, #add-product-button, #login-button { background-color: #3b82f6; color: white; }
-        #admin-mode-toggle:hover, #add-product-button:hover, #login-button:hover { background-color: #2563eb; }
-        .edit-btn { background-color: #ff9800; color: white; margin-left: 10px; }
-        .edit-btn:hover { background-color: #e68a00; transform: translateY(-2px); }
-        
-        .top-buttons {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            gap: 10px;
+        .delete-btn:hover {
+            background: #c82333;
+            color: #fff;
         }
-        .error-message { color: #ef4444; margin-top: 10px; font-size: 0.9em; }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        /* Classe para esconder elementos */
-        .hidden { display: none !important; }
-
-        @media (max-width: 640px) {
-            .container { padding: 16px; }
-            h1 { font-size: 1.5rem; }
-            .search-container { margin-bottom: 15px; }
-            #search-input { max-width: 280px; }
-            .filter-buttons { margin-bottom: 15px; gap: 8px; }
-            .filter-btn { flex: 1 1 45%; max-width: 48%; padding: 10px; text-align: center; }
+        @media (max-width: 700px) {
+            .container {
+                padding: 4px;
+                max-width: 100vw;
+                margin: 0;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            h1 {
+                font-size: 1.1rem;
+                margin-bottom: 12px;
+            }
+            .adm-bar {
+                text-align: left;
+                margin-bottom: 10px;
+            }
+            .add-btn, .adm-btn, .edit-table-btn, .delete-btn {
+                font-size: 1.08rem;
+                padding: 12px 0;
+                width: 100%;
+                margin-bottom: 8px;
+                border-radius: 8px;
+            }
+            .filter-buttons {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 4px;
+                justify-content: center;
+                margin-bottom: 10px;
+            }
+            .filter-btn {
+                flex: 1 1 40%;
+                min-width: 80px;
+                padding: 7px 0;
+                font-size: 0.95rem;
+                margin: 0;
+            }
+            #search-input {
+                width: 100%;
+                font-size: 1rem;
+                padding: 10px 10px;
+            }
+            #product-table {
+                width: 100%;
+                border-radius: 0;
+                margin-bottom: 10px;
+                background: none;
+                border-collapse: separate;
+            }
+            #product-table thead {
+                display: none;
+            }
+            #product-table tbody {
+                display: block;
+                width: 100%;
+            }
+            #product-table tr {
+                display: block;
+                width: 100%;
+                margin-bottom: 12px;
+                background: var(--bg2);
+                border-radius: 10px;
+                box-shadow: 0 2px 8px #0002;
+                padding: 0;
+                cursor: pointer;
+                transition: background 0.2s;
+                min-height: 60px;
+            }
+            #product-table td {
+                display: none;
+            }
+            #product-table td.mobile-main {
+                display: block;
+                padding: 14px 12px 12px 12px;
+                font-size: 1rem;
+                color: var(--text);
+            }
+            #product-table td.mobile-main .mobile-title {
+                font-weight: bold;
+                font-size: 1.08rem;
+                margin-bottom: 2px;
+                display: block;
+            }
+            #product-table td.mobile-main .mobile-brand {
+                color: var(--text2);
+                font-size: 0.98rem;
+                margin-bottom: 2px;
+                display: block;
+            }
+            #product-table td.mobile-main .mobile-expiry {
+                font-size: 0.97rem;
+                margin-bottom: 2px;
+                display: block;
+            }
+            #product-table td.mobile-main .mobile-days {
+                font-size: 0.97rem;
+                font-weight: bold;
+                display: block;
+            }
+            #product-table td.mobile-main .purple-text { color: var(--purple); }
+            #product-table td.mobile-main .red-text { color: var(--red); }
+            #product-table td.mobile-main .green-text { color: var(--green); }
+            #product-table td.mobile-main .blue-text { color: var(--blue); }
+            #pagination-container {
+                margin-bottom: 32px !important;
+                padding-bottom: 24px;
+            }
+            .modal {
+                padding: 18px 8px 18px 8px !important;
+                min-width: 0 !important;
+                max-width: 100vw !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                width: 100vw !important;
+                left: 0 !important;
+                right: 0 !important;
+                top: 0 !important;
+                bottom: 0 !important;
+                max-height: 100vh !important;
+                overflow-y: auto !important;
+            }
+            .modal h2 {
+                font-size: 1.15rem;
+                padding-top: 18px;
+                padding-bottom: 8px;
+                margin-top: 0;
+                word-break: break-word;
+            }
+            .close-modal {
+                right: 8px !important;
+                top: 8px !important;
+                font-size: 2.2rem !important;
+                width: 40px !important;
+                height: 40px !important;
+            }
+            #modal-form, #edit-modal-form {
+                gap: 10px;
+            }
+            #modal-form button[type="submit"], #edit-modal-form button[type="submit"], .delete-btn {
+                font-size: 1.08rem;
+                padding: 12px 0;
+                margin-bottom: 12px;
+                border-radius: 8px;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="login-container" id="login-screen">
-        <div class="login-box">
-            <h2>Acesso Administrativo</h2>
-            <input type="password" id="admin-password" placeholder="Digite a senha...">
-            <button id="login-button">Entrar</button>
-            <p id="login-error" class="error-message"></p>
-        </div>
-    </div>
-
-    <div class="modal" id="admin-modal">
-        <div class="modal-content admin-box">
-            <div class="modal-header">
-                <h2 id="admin-modal-title">Adicionar Produto</h2>
-                <span class="close-button" id="admin-modal-close">&times;</span>
-            </div>
-            <form id="product-form">
-                <label for="product-name">Nome:</label>
-                <input type="text" id="product-name" required>
-                
-                <label for="product-brand">Marca:</label>
-                <input type="text" id="product-brand" required>
-
-                <label for="product-code">Código:</label>
-                <input type="text" id="product-code">
-                
-                <label for="product-size">Tamanho:</label>
-                <input type="text" id="product-size">
-                
-                <label for="product-expiry-date">Validade:</label>
-                <input type="date" id="product-expiry-date">
-                
-                <label for="product-units">Unidades:</label>
-                <input type="number" id="product-units">
-                
-                <label for="product-boxes">Caixas:</label>
-                <input type="number" id="product-boxes">
-                
-                <div class="form-actions">
-                    <button type="submit" id="save-button">Salvar Produto</button>
-                    <button type="button" id="delete-button" class="hidden">Deletar Produto</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div class="modal" id="pin-modal">
-        <div class="modal-content pin-box">
-            <div class="modal-header">
-                <h2>Confirmação de Segurança</h2>
-                <span class="close-button" id="pin-modal-close">&times;</span>
-            </div>
-            <p>Insira o PIN de 4 dígitos para continuar:</p>
-            <input type="password" id="pin-input" maxlength="4" placeholder="••••">
-            <p id="pin-error" class="error-message"></p>
-        </div>
-    </div>
-
     <div class="container" id="main-container">
-        <h1>JE Frios - Controle</h1>
-        
+        <div class="adm-bar">
+            <button class="adm-btn" id="adm-login-btn">Entrar como ADM</button>
+            <button class="adm-btn logout" id="adm-logout-btn" style="display:none;">Sair do ADM</button>
+        </div>
+        <button class="add-btn" id="open-modal-btn">+ Adicionar Produto</button>
+        <h1>JE Frios | Controle de Produtos</h1>
         <div class="search-container">
-            <input type="text" id="search-input" placeholder="Buscar por nome ou marca...">
+            <input type="text" id="search-input" placeholder="Buscar por nome, marca ou código...">
         </div>
-
         <div class="filter-buttons">
-            <button class="filter-btn all" data-filter="all">Todos</button>
-            <button class="filter-btn red" data-filter="red">Cuidado</button>
-            <button class="filter-btn green" data-filter="green">Atenção</button>
-            <button class="filter-btn blue" data-filter="blue">Seguro</button>
+            <button class="filter-btn all active" data-filter="all">Todos</button>
+            <button class="filter-btn purple" data-filter="purple">Vencidos</button>
+            <button class="filter-btn red" data-filter="red">Até 30 dias</button>
+            <button class="filter-btn green" data-filter="green">31-60 dias</button>
+            <button class="filter-btn blue" data-filter="blue">+60 dias</button>
         </div>
-        
-        <div class="top-buttons">
-            <button id="admin-mode-toggle">Modo Administrador</button>
-            <button id="add-product-button" class="hidden">Adicionar Produto</button>
-        </div>
-
         <table id="product-table">
             <thead>
                 <tr>
@@ -398,401 +432,522 @@
                     <th>Marca</th>
                     <th>Tamanho</th>
                     <th>Validade</th>
-                    <th>Dias para Vencer</th>
-                    <th id="actions-header" class="hidden">Ações</th>
+                    <th>Dias p/ vencer</th>
+                    <th></th>
                 </tr>
             </thead>
-            <tbody id="product-table-body">
-                </tbody>
+            <tbody id="product-tbody">
+                <!-- Produtos serão inseridos aqui -->
+            </tbody>
         </table>
+        <!-- Paginação será inserida aqui -->
     </div>
 
-    <div id="productModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 id="modalProductCode"></h2>
-                <span class="close-button">&times;</span>
-            </div>
-            <div class="modal-body">
-                <p><strong>Unidades:</strong> <span id="modalProductUnits"></span></p>
-                <p><strong>Caixas:</strong> <span id="modalProductBoxes"></span></p>
-                <p><strong>Data de Alteração:</strong> <span id="modalUpdateDate"></span></p>
-            </div>
+    <!-- Modal de adicionar produto -->
+    <div class="modal-bg" id="modal-bg">
+        <div class="modal">
+            <button class="close-modal" id="close-modal-btn" title="Fechar">&times;</button>
+            <h2>Novo Produto</h2>
+            <div class="info">Campos com <span style="color:#ef476f">*</span> são obrigatórios</div>
+            <form id="modal-form">
+                <label class="required-label">Nome</label>
+                <input type="text" id="modal-product-name" placeholder="Nome" required>
+                <label class="required-label">Marca</label>
+                <input type="text" id="modal-product-brand" placeholder="Marca" required>
+                <label class="required-label">Validade</label>
+                <input type="date" id="modal-product-expiry-date" required>
+                <label>Código</label>
+                <input type="text" id="modal-product-code" placeholder="Código">
+                <label>Tamanho</label>
+                <input type="text" id="modal-product-size" placeholder="Tamanho">
+                <label>Unidades</label>
+                <input type="number" id="modal-product-units" placeholder="Unidades">
+                <label>Caixas</label>
+                <input type="number" id="modal-product-boxes" placeholder="Caixas">
+                <button type="submit">Salvar</button>
+            </form>
         </div>
     </div>
 
+    <!-- Modal de detalhes do produto -->
+    <div class="modal-bg" id="details-modal-bg">
+        <div class="modal" id="details-modal">
+            <button class="close-modal" id="close-details-modal-btn" title="Fechar">&times;</button>
+            <h2 id="details-title">Detalhes do Produto</h2>
+            <ul class="details-list" id="details-list">
+                <!-- Detalhes inseridos via JS -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- Modal de editar produto -->
+    <div class="modal-bg" id="edit-modal-bg">
+        <div class="modal" id="edit-modal">
+            <button class="close-modal" id="close-edit-modal-btn" title="Fechar">&times;</button>
+            <h2>Editar Produto</h2>
+            <div class="info">Campos com <span style="color:#ef476f">*</span> são obrigatórios</div>
+            <form id="edit-modal-form">
+                <label class="required-label">Nome</label>
+                <input type="text" id="edit-product-name" placeholder="Nome" required>
+                <label class="required-label">Marca</label>
+                <input type="text" id="edit-product-brand" placeholder="Marca" required>
+                <label class="required-label">Validade</label>
+                <input type="date" id="edit-product-expiry-date" required>
+                <label>Código</label>
+                <input type="text" id="edit-product-code" placeholder="Código">
+                <label>Tamanho</label>
+                <input type="text" id="edit-product-size" placeholder="Tamanho">
+                <label>Unidades</label>
+                <input type="number" id="edit-product-units" placeholder="Unidades">
+                <label>Caixas</label>
+                <input type="number" id="edit-product-boxes" placeholder="Caixas">
+                <button type="submit">Salvar Alterações</button>
+                <button type="button" class="delete-btn" id="delete-product-btn">Deletar Produto</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
     <script>
-        // A senha e o PIN de administrador. Mantenha em segredo.
-        const adminPassword = 'w7qv3r123';
-        const adminPIN = '2205';
+        // Supabase
+        const SUPABASE_URL = 'https://ofelzjgloademrctzghj.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mZWx6amdsb2FkZW1yY3R6Z2hqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTcwNjQ0OTEsImV4cCI6MjA3MjY0MDQ5MX0.expg1_0qamKWmngCin6hMMVpQkouM0muLsLxY6sXHXo';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        // Seleciona os elementos do DOM
-        const loginScreen = document.getElementById('login-screen');
-        const adminModal = document.getElementById('admin-modal');
-        const pinModal = document.getElementById('pin-modal');
-        const adminModeToggle = document.getElementById('admin-mode-toggle');
-        const addProductButton = document.getElementById('add-product-button');
-        const loginButton = document.getElementById('login-button');
-        const passwordInput = document.getElementById('admin-password');
-        const pinInput = document.getElementById('pin-input');
-        const loginError = document.getElementById('login-error');
-        const pinError = document.getElementById('pin-error');
-        const productTableBody = document.getElementById('product-table-body');
-        const productForm = document.getElementById('product-form');
-        const deleteButton = document.getElementById('delete-button');
-        const adminModalClose = document.getElementById('admin-modal-close');
-        const pinModalClose = document.getElementById('pin-modal-close');
-        const adminModalTitle = document.getElementById('admin-modal-title');
-        const actionsHeader = document.getElementById('actions-header');
+    let isAdm = false;
+        let currentPage = 1;
+        const ITEMS_PER_PAGE = 20;
+        let products = [];
+        let editingId = null;
+        let currentFilter = 'all';
 
-        // Variáveis de estado
-        let products = JSON.parse(localStorage.getItem('products')) || [
-            { code: '218', name: 'Bacon', brand: 'Perdigão', size: 'Paleta', expiryDate: '2025-09-15', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '1408', name: 'Caldo de Galinha', brand: 'Sazón', size: '1,1kg', expiryDate: '2027-06-23', units: 0, boxes: 11, lastUpdated: '2025-09-03' },
-            { code: '0004', name: 'Linguiça Calabresa', brand: 'Excelência', size: '2,5kg', expiryDate: '2025-11-18', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '3902', name: 'Linguiça Calabresa', brand: 'Suíço', size: '2,5kg', expiryDate: '2025-09-26', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '572', name: 'Linguiça Calabresa', brand: 'Perdigão', size: '4,5kg', expiryDate: '2025-10-08', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '0180', name: 'Linguiça Calabresa', brand: 'Sadia', size: '2,5kg', expiryDate: '2025-10-30', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '4252', name: 'Charque', brand: 'Corte 84', size: '5kg', expiryDate: '2026-01-23', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '3959', name: 'Charque', brand: 'Avay', size: '5kg', expiryDate: '2025-10-30', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '3082', name: 'Charque', brand: 'Real', size: '5kg', expiryDate: '2025-09-26', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '1592', name: 'Queijo Mussarela', brand: 'Áurea', size: 'Grande', expiryDate: '2025-12-25', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '0169', name: 'Queijo Mussarela', brand: 'Jucurutu', size: 'Grande', expiryDate: '2025-10-21', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '0055', name: 'Queijo Manteiga', brand: 'Jucurutu', size: 'Grande', expiryDate: '2025-09-19', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '4329', name: 'Queijo Manteiga', brand: 'Áurea', size: 'Grande', expiryDate: '2025-10-17', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '1457', name: 'Bebida Láctea de Morango', brand: 'Isis', size: '900g', expiryDate: '2025-10-03', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '1457', name: 'Bebida Láctea de Morango', brand: 'Isis', size: '900g', expiryDate: '2025-09-22', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '1458', name: 'Bebida Láctea de Salada de Frutas', brand: 'Isis', size: '900g', expiryDate: '2025-09-15', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '1458', name: 'Bebida Láctea de Salada de Frutas', brand: 'Isis', size: '900g', expiryDate: '2025-09-16', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '1458', name: 'Bebida Láctea de Salada de Frutas', brand: 'Isis', size: '900g', expiryDate: '2025-09-19', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '1459', name: 'Bebida Láctea de Banana com Maçã', brand: 'Isis', size: '900g', expiryDate: '2025-09-20', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '1459', name: 'Bebida Láctea de Banana com Maçã', brand: 'Isis', size: '900g', expiryDate: '2025-09-28', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '4331', name: 'Bebida Láctea de Morango', brand: 'Áurea', size: '1000g', expiryDate: '2025-10-03', units: 0, boxes: 0, lastUpdated: '2025-09-03' },
-            { code: '218', name: 'Bacon', brand: 'Excelência', size: 'Paleta', expiryDate: '2025-11-05', units: 0, boxes: 0, lastUpdated: '2025-09-04' },
-            { code: '896', name: 'Linguiça de Churrasco', brand: 'Aurora', size: '700g', expiryDate: '2025-10-11', units: 0, boxes: 0, lastUpdated: '2025-09-04' },
-            { code: '4700', name: 'Maionese', brand: 'Fugini', size: '1,7kg', expiryDate: '2026-01-01', units: 0, boxes: 0, lastUpdated: '2025-09-04' },
-            { code: '1076', name: 'Maionese', brand: 'Vigor', size: '1kg', expiryDate: '2026-01-27', units: 0, boxes: 0, lastUpdated: '2025-09-04' }
-        ];
-
-        let activeBrandFilter = null;
-        let activeNameFilter = null;
-        let activeColorFilter = null;
-        let currentProductCode = null;
-        let pendingAction = null; // 'save' ou 'delete'
-        let isAdminMode = false;
-
-        // --- Funções Auxiliares ---
-        function saveProducts() {
-            localStorage.setItem('products', JSON.stringify(products));
+        async function validarAdmSenha(senha) {
+            try {
+                const resp = await fetch('/.netlify/functions/auth', {
+                    method: 'POST',
+                    body: JSON.stringify({ senha }),
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await resp.json();
+                return data.valid;
+            } catch (e) {
+                alert('Erro ao validar senha ADM.');
+                return false;
+            }
         }
 
-        function executeSaveAction() {
-            const newProduct = {
-                code: document.getElementById('product-code').value || '',
-                name: document.getElementById('product-name').value,
-                brand: document.getElementById('product-brand').value,
-                size: document.getElementById('product-size').value,
-                expiryDate: document.getElementById('product-expiry-date').value,
-                units: parseInt(document.getElementById('product-units').value) || 0,
-                boxes: parseInt(document.getElementById('product-boxes').value) || 0,
-                lastUpdated: new Date().toISOString().slice(0, 10)
-            };
+        function updateAdmUI() {
+            document.getElementById('adm-login-btn').style.display = isAdm ? 'none' : 'inline-block';
+            document.getElementById('adm-logout-btn').style.display = isAdm ? 'inline-block' : 'none';
+            document.getElementById('open-modal-btn').style.display = isAdm ? 'block' : 'none';
+            document.querySelectorAll('.edit-table-btn').forEach(btn => btn.style.display = isAdm ? 'inline-block' : 'none');
+        }
 
-            if (currentProductCode !== null) {
-                const productIndex = products.findIndex(p => p.code === currentProductCode);
-                if (productIndex !== -1) {
-                    products[productIndex] = { ...products[productIndex], ...newProduct };
-                }
+        // Restaurar login ADM do localStorage ao carregar
+        if (localStorage.getItem('isAdm') === 'true') {
+            isAdm = true;
+        }
+
+        document.getElementById('adm-login-btn').onclick = async function() {
+            const senha = prompt('Digite a senha ADM:');
+            if (await validarAdmSenha(senha)) {
+                isAdm = true;
+                localStorage.setItem('isAdm', 'true');
+                updateAdmUI();
             } else {
-                products.push(newProduct);
+                alert('Senha incorreta!');
             }
-            
-            saveProducts();
-            productForm.reset();
-            currentProductCode = null;
-            deleteButton.classList.add('hidden');
-            adminModal.style.display = 'none';
-            checkAndRenderView();
-        }
+        };
 
-        function executeDeleteAction() {
-            if (currentProductCode !== null) {
-                products = products.filter(p => p.code !== currentProductCode);
-                saveProducts();
-                productForm.reset();
-                currentProductCode = null;
-                deleteButton.classList.add('hidden');
-                adminModal.style.display = 'none';
-                checkAndRenderView();
-            }
-        }
+        document.getElementById('adm-logout-btn').onclick = function() {
+            isAdm = false;
+            localStorage.removeItem('isAdm');
+            updateAdmUI();
+        };
 
-        function handlePinConfirmation() {
-            if (pinInput.value === adminPIN) {
-                pinModal.style.display = 'none';
-                pinError.textContent = '';
-                if (pendingAction === 'save') {
-                    executeSaveAction();
-                } else if (pendingAction === 'delete') {
-                    executeDeleteAction();
-                }
-                pinInput.value = '';
+        async function refreshProducts() {
+            const { data, error } = await supabaseClient
+                .from('products')
+                .select('*');
+            if (error) {
+                alert('Erro ao buscar produtos: ' + error.message);
+                products = [];
             } else {
-                pinError.textContent = 'PIN incorreto.';
+                products = Array.isArray(data) ? data : [];
             }
+            renderProducts(currentFilter, document.getElementById('search-input').value);
         }
-        
-        // --- Lógicas dos Modals e Botões ---
-        adminModeToggle.addEventListener('click', () => {
-            loginScreen.style.display = 'flex';
-        });
-
-        function handleLogin() {
-            if (passwordInput.value === adminPassword) {
-                loginScreen.style.display = 'none';
-                adminModeToggle.classList.add('hidden');
-                addProductButton.classList.remove('hidden');
-                actionsHeader.classList.remove('hidden');
-                isAdminMode = true;
-                loginError.textContent = '';
-                passwordInput.value = '';
-                checkAndRenderView();
-            } else {
-                loginError.textContent = 'Senha incorreta.';
-            }
+        async function addProduct(product) {
+            if (!isAdm) return;
+            product.last_updated = new Date().toISOString().slice(0, 10);
+            const { error } = await supabaseClient.from('products').insert([product]);
+            if (error) alert('Erro ao adicionar produto: ' + error.message);
+        }
+        async function updateProduct(id, product) {
+            if (!isAdm) return;
+            product.last_updated = new Date().toISOString().slice(0, 10);
+            const { error } = await supabaseClient.from('products').update(product).eq('id', id);
+            if (error) alert('Erro ao atualizar produto: ' + error.message);
+        }
+        async function deleteProduct(id) {
+            if (!isAdm) return;
+            const { error } = await supabaseClient.from('products').delete().eq('id', id);
+            if (error) alert('Erro ao deletar produto: ' + error.message);
         }
 
-        loginButton.addEventListener('click', handleLogin);
-        passwordInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                handleLogin();
-            }
-        });
-
-        productForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            pendingAction = 'save';
-            pinModal.style.display = 'flex';
-        });
-
-        deleteButton.addEventListener('click', () => {
-            pendingAction = 'delete';
-            pinModal.style.display = 'flex';
-        });
-
-        pinInput.addEventListener('input', () => {
-            if (pinInput.value.length === 4) {
-                handlePinConfirmation();
-            }
-        });
-
-        addProductButton.addEventListener('click', () => {
-            adminModalTitle.textContent = 'Adicionar Produto';
-            productForm.reset();
-            currentProductCode = null;
-            deleteButton.classList.add('hidden');
-            adminModal.style.display = 'flex';
-        });
-
-        function openEditModal(productData) {
-            adminModalTitle.textContent = `Editar Produto: ${productData.name}`;
-            currentProductCode = productData.code;
-            document.getElementById('product-code').value = productData.code;
-            document.getElementById('product-name').value = productData.name;
-            document.getElementById('product-brand').value = productData.brand;
-            document.getElementById('product-size').value = productData.size;
-            document.getElementById('product-expiry-date').value = productData.expiryDate;
-            document.getElementById('product-units').value = productData.units;
-            document.getElementById('product-boxes').value = productData.boxes;
-            deleteButton.classList.remove('hidden');
-            adminModal.style.display = 'flex';
-        }
-
-        // Lógica para fechar os modais
-        adminModalClose.addEventListener('click', () => { adminModal.style.display = 'none'; });
-        pinModalClose.addEventListener('click', () => { 
-            pinModal.style.display = 'none';
-            pinInput.value = '';
-            pinError.textContent = '';
-        });
-        document.getElementById('pin-modal').addEventListener('click', (event) => {
-            if (event.target.id === 'pin-modal') {
-                pinModal.style.display = 'none';
-                pinInput.value = '';
-                pinError.textContent = '';
-            }
-        });
-        document.querySelector('#productModal .close-button').addEventListener('click', () => { document.getElementById('productModal').style.display = 'none'; });
-        document.getElementById('productModal').addEventListener('click', (event) => {
-            if (event.target.id === 'productModal') { document.getElementById('productModal').style.display = 'none'; }
-        });
-        adminModal.addEventListener('click', (event) => {
-            if (event.target.id === 'admin-modal') { adminModal.style.display = 'none'; }
-        });
-        
-        // --- Funções de formatação e renderização (permanecem as mesmas) ---
-        function capitalizeAllWords(str) {
-            if (!str) return '';
-            return str.split(' ').map(word => {
-                if (word.length === 0) return '';
-                return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-            }).join(' ');
-        }
-        function getDaysLeft(expiryDateStr) {
+        function getStatus(prod) {
             const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const expiryDate = new Date(expiryDateStr + 'T00:00:00');
-            const diffTime = expiryDate.getTime() - today.getTime();
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            return diffDays;
+            today.setHours(0,0,0,0);
+            const expiry = new Date(prod.expiry_date);
+            expiry.setHours(0,0,0,0);
+            const diff = Math.round((expiry - today) / (1000 * 60 * 60 * 24)) + 1;
+            if (isNaN(diff)) return 'blue';
+            if (diff < 1) return 'purple';
+            if (diff <= 30) return 'red';
+            if (diff <= 60) return 'green';
+            return 'blue';
         }
-        function getExpiryColorClass(daysLeft) {
-            if (daysLeft <= 30) { return 'red-text'; }
-            else if (daysLeft > 30 && daysLeft <= 60) { return 'green-text'; }
-            else { return 'blue-text'; }
+        function getDaysClass(diff) {
+            if (diff < 0) return 'days-purple';
+            if (diff <= 30) return 'days-red';
+            if (diff <= 60) return 'days-green';
+            return 'days-blue';
         }
-        function renderTable(isMobileView) {
-            productTableBody.innerHTML = '';
-            let filteredProducts = products;
-            if (activeNameFilter) { filteredProducts = filteredProducts.filter(p => p.name === activeNameFilter); }
-            if (activeBrandFilter) { filteredProducts = filteredProducts.filter(p => p.brand === activeBrandFilter); }
-            if (activeColorFilter) {
-                filteredProducts = filteredProducts.filter(p => {
-                    const daysLeft = getDaysLeft(p.expiryDate);
-                    if (activeColorFilter === 'red') return daysLeft <= 30;
-                    if (activeColorFilter === 'green') return daysLeft > 30 && daysLeft <= 60;
-                    if (activeColorFilter === 'blue') return daysLeft > 60;
-                    return true;
-                });
-            }
-            const searchTerm = document.getElementById('search-input').value.toLowerCase();
-            if (searchTerm) {
-                filteredProducts = filteredProducts.filter(p => {
-                    const name = p.name.toLowerCase();
-                    const brand = p.brand.toLowerCase();
-                    const code = p.code.toLowerCase();
-                    return name.includes(searchTerm) || brand.includes(searchTerm) || code.includes(searchTerm);
-                });
-            }
-            filteredProducts.sort((a, b) => {
-                const dateA = new Date(a.expiryDate);
-                const dateB = new Date(b.expiryDate);
+
+        function normalizeString(str) {
+            return (str || '').toLowerCase().replace(/\s+/g, '');
+        }
+
+        function renderProducts(filter = 'all', search = '') {
+            const tbody = document.getElementById('product-tbody');
+            tbody.innerHTML = '';
+
+            let filtered = products.slice();
+            filtered.sort((a, b) => {
+                const dateA = new Date(a.expiry_date);
+                dateA.setHours(0,0,0,0);
+                const dateB = new Date(b.expiry_date);
+                dateB.setHours(0,0,0,0);
                 return dateA - dateB;
             });
-            filteredProducts.forEach(product => {
-                const daysLeft = getDaysLeft(product.expiryDate);
-                const colorClass = getExpiryColorClass(daysLeft);
-                const brandCellClass = product.brand === activeBrandFilter ? 'brand-cell active' : 'brand-cell';
-                const nameCellClass = product.name === activeNameFilter ? 'name-cell active' : 'name-cell';
-                const sizeOrMeasure = capitalizeAllWords(product.size || '-');
-                const formattedExpiryDate = new Date(product.expiryDate + 'T00:00:00').toLocaleDateString('pt-BR');
-                const daysLeftText = daysLeft >= 0 ? `${daysLeft} dias` : 'VENCIDO';
-                const row = document.createElement('tr');
-                row.dataset.code = product.code;
-                if (isMobileView) {
-                    row.innerHTML = `
-                        <td class="card-header" colspan="6">
-                            <h3 class="${colorClass}">${capitalizeAllWords(product.name)} - <span class="${brandCellClass}" data-brand="${product.brand}">${capitalizeAllWords(product.brand)}</span></h3>
-                            <span class="card-validity">Validade: ${formattedExpiryDate}</span>
-                            <span class="expand-icon">+</span>
-                        </td>
-                        <td class="card-body" colspan="6">
-                            <p><strong>Código:</strong> <span class="code-cell" data-code="${product.code}">${product.code}</span></p>
-                            <p><strong>Tamanho:</strong> ${sizeOrMeasure}</p>
-                            <p><strong>Dias para Vencer:</strong> <span class="${colorClass}">${daysLeftText}</span></p>
-                            <p><strong>Unidades:</strong> ${product.units || 'Não Informado'}</p>
-                            <p><strong>Caixas:</strong> ${product.boxes || 'Não Informado'}</p>
-                            <p><strong>Última Alteração:</strong> ${product.lastUpdated ? new Date(product.lastUpdated).toLocaleDateString('pt-BR') : 'Não Informado'}</p>
-                            <button class="edit-btn ${isAdminMode ? '' : 'hidden'}" data-code="${product.code}">Editar</button>
+
+            if (filter !== 'all') {
+                filtered = filtered.filter(prod => getStatus(prod) === filter);
+            }
+            if (search) {
+                const s = normalizeString(search);
+                filtered = filtered.filter(prod =>
+                    normalizeString(prod.name).includes(s) ||
+                    normalizeString(prod.brand).includes(s) ||
+                    normalizeString(prod.code).includes(s)
+                );
+            }
+
+            const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
+            if (currentPage > totalPages) currentPage = totalPages || 1;
+            const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+            const pageItems = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+
+            pageItems.forEach(prod => {
+                const today = new Date();
+                today.setHours(0,0,0,0);
+                const expiry = new Date(prod.expiry_date);
+                expiry.setHours(0,0,0,0);
+                const diff = Math.round((expiry - today) / (1000 * 60 * 60 * 24)) + 1;
+                let daysText = '';
+                if (isNaN(diff)) {
+                    daysText = '<span class="days-blue">-</span>';
+                    } else if (diff === 1) {
+                        daysText = `<span class="days-red">Vence hoje!</span>`;
+                    } else if (diff < 1) {
+                        daysText = `<span class="days-purple">Vencido há ${Math.abs(diff - 1)} dia(s)</span>`;
+                    } else {
+                        daysText = `<span class="${getDaysClass(diff)}">Faltam ${diff} dia(s)</span>`;
+                }
+                const statusClass = getStatus(prod) + '-text';
+
+                const tr = document.createElement('tr');
+                if (window.innerWidth <= 700) {
+                    tr.innerHTML = `
+                        <td class="mobile-main">
+                            <span class="mobile-title ${statusClass}">${prod.name || ''}</span>
+                            <span class="mobile-brand">${prod.brand || ''}</span>
+                            <span class="mobile-expiry ${statusClass}">${prod.expiry_date || ''}</span>
+                            <span class="mobile-days">${daysText}</span>
+                            <button class="edit-table-btn" title="Editar" style="display:${isAdm ? 'inline-block' : 'none'};" onclick="event.stopPropagation(); window.openEditModalFromTable('${prod.id}')">Editar</button>
                         </td>
                     `;
                 } else {
-                    row.innerHTML = `
-                        <td data-label="Código"><span class="code-cell" data-code="${product.code}">${capitalizeAllWords(product.code)}</span></td>
-                        <td data-label="Nome"><span class="${nameCellClass} ${colorClass}" data-name="${product.name}">${capitalizeAllWords(product.name)}</span></td>
-                        <td data-label="Marca"><span class="${brandCellClass}" data-brand="${product.brand}">${capitalizeAllWords(product.brand)}</span></td>
-                        <td data-label="Tamanho">${sizeOrMeasure}</td>
-                        <td data-label="Validade">${formattedExpiryDate}</td>
-                        <td data-label="Dias para Vencer"><span class="${colorClass}">${daysLeftText}</span></td>
-                        <td class="actions-cell ${isAdminMode ? '' : 'hidden'}"><button class="edit-btn" data-code="${product.code}">Editar</button></td>
+                    tr.innerHTML = `
+                        <td>${prod.code || ''}</td>
+                        <td class="product-name ${statusClass}">${prod.name || ''}</td>
+                        <td>${prod.brand || ''}</td>
+                        <td>${prod.size || ''}</td>
+                        <td class="${statusClass}">${prod.expiry_date || ''}</td>
+                        <td>${daysText}</td>
+                        <td>
+                            <button class="edit-table-btn" title="Editar" style="display:${isAdm ? 'inline-block' : 'none'}" onclick="event.stopPropagation(); window.openEditModalFromTable('${prod.id}')">Editar</button>
+                        </td>
                     `;
                 }
-                productTableBody.appendChild(row);
+                tr.onclick = function(e) {
+                    openDetailsModal(prod);
+                };
+                tbody.appendChild(tr);
             });
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                if (btn.dataset.filter === activeColorFilter) { btn.classList.add('active'); }
-                else { btn.classList.remove('active'); }
-            });
+
+            updateAdmUI();
+            renderPagination(totalPages);
         }
-        function checkAndRenderView() {
-            const isMobile = window.innerWidth <= 640;
-            if (isMobile) { document.body.classList.add('mobile-view'); }
-            else { document.body.classList.remove('mobile-view'); }
-            renderTable(isMobile);
+
+        function renderPagination(totalPages) {
+            let paginationContainer = document.getElementById('pagination-container');
+            if (!paginationContainer) {
+                paginationContainer = document.createElement('div');
+                paginationContainer.id = 'pagination-container';
+                paginationContainer.style.textAlign = 'center';
+                paginationContainer.style.margin = '18px 0 0 0';
+                document.getElementById('main-container').appendChild(paginationContainer);
+            }
+            paginationContainer.innerHTML = '';
+
+            if (totalPages <= 1) return;
+
+            const prevBtn = document.createElement('button');
+            prevBtn.textContent = '←';
+            prevBtn.style.marginRight = '8px';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.onclick = () => { currentPage--; renderProducts(currentFilter, document.getElementById('search-input').value); };
+            paginationContainer.appendChild(prevBtn);
+
+            for (let i = 1; i <= totalPages; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.textContent = i;
+                pageBtn.style.margin = '0 3px';
+                pageBtn.style.fontWeight = i === currentPage ? 'bold' : 'normal';
+                pageBtn.style.background = i === currentPage ? 'var(--accent2)' : 'var(--bg2)';
+                pageBtn.style.color = i === currentPage ? '#181c24' : 'var(--text)';
+                pageBtn.style.border = 'none';
+                pageBtn.style.borderRadius = '5px';
+                pageBtn.style.padding = '6px 12px';
+                pageBtn.style.cursor = 'pointer';
+                pageBtn.onclick = () => { currentPage = i; renderProducts(currentFilter, document.getElementById('search-input').value); };
+                paginationContainer.appendChild(pageBtn);
+            }
+
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = '→';
+            nextBtn.style.marginLeft = '8px';
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.onclick = () => { currentPage++; renderProducts(currentFilter, document.getElementById('search-input').value); };
+            paginationContainer.appendChild(nextBtn);
         }
-        
-        document.addEventListener('click', (event) => {
-            const target = event.target;
-            const isMobile = window.innerWidth <= 640;
-            if (isMobile && target.closest('.card-header')) {
-                const row = target.closest('tr');
-                if (row) { row.classList.toggle('expanded'); }
-                return;
-            }
-            const clickableElement = target.closest('.brand-cell, .name-cell, .code-cell, .edit-btn');
-            if (!clickableElement) return;
-            if (clickableElement.classList.contains('edit-btn')) {
-                const productCode = clickableElement.dataset.code;
-                const productData = products.find(p => p.code === productCode);
-                if (productData) {
-                    openEditModal(productData);
-                }
-            } else if (clickableElement.classList.contains('brand-cell')) {
-                const brand = clickableElement.dataset.brand;
-                activeBrandFilter = (activeBrandFilter === brand) ? null : brand;
-                activeNameFilter = null;
-                activeColorFilter = null;
-                checkAndRenderView();
-            } else if (clickableElement.classList.contains('name-cell')) {
-                const name = clickableElement.dataset.name;
-                activeNameFilter = (activeNameFilter === name) ? null : name;
-                activeBrandFilter = null;
-                activeColorFilter = null;
-                checkAndRenderView();
-            } else if (clickableElement.classList.contains('code-cell')) {
-                const productCode = clickableElement.dataset.code;
-                const product = products.find(p => p.code === productCode);
-                if (product) {
-                    document.getElementById('modalProductCode').textContent = `Código: ${product.code}`;
-                    document.getElementById('modalProductUnits').textContent = product.units || 'Não Informado';
-                    document.getElementById('modalProductBoxes').textContent = product.boxes || 'Não Informado';
-                    document.getElementById('modalUpdateDate').textContent = product.lastUpdated ? new Date(product.lastUpdated).toLocaleDateString('pt-BR') : 'Não Informado';
-                    document.getElementById('productModal').style.display = 'flex';
-                }
-            }
+
+        document.getElementById('search-input').addEventListener('input', e => {
+            currentPage = 1;
+            renderProducts(currentFilter, e.target.value);
         });
         document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.addEventListener('click', (event) => {
-                const filter = event.target.dataset.filter;
-                if (filter === 'all') {
-                    activeColorFilter = null;
-                    activeBrandFilter = null;
-                    activeNameFilter = null;
-                } else {
-                    activeColorFilter = (activeColorFilter === filter) ? null : filter;
-                    activeBrandFilter = null;
-                    activeNameFilter = null;
+            btn.onclick = () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                currentPage = 1;
+                renderProducts(currentFilter, document.getElementById('search-input').value);
+            };
+        });
+
+        window.addEventListener('resize', () => {
+            renderProducts(currentFilter, document.getElementById('search-input').value);
+        });
+
+        // Bloqueia/desbloqueia rolagem do body quando popup está aberto
+        function lockBodyScroll() {
+            document.body.style.overflow = 'hidden';
+        }
+        function unlockBodyScroll() {
+            document.body.style.overflow = '';
+        }
+
+        // Adiciona lock/unlock em todos os modais
+        function showModal(modalBg) {
+            modalBg.classList.add('active');
+            lockBodyScroll();
+        }
+        function hideModal(modalBg) {
+            modalBg.classList.remove('active');
+            unlockBodyScroll();
+        }
+
+        // Modal lógica (Adicionar)
+        const modalBg = document.getElementById('modal-bg');
+        const openModalBtn = document.getElementById('open-modal-btn');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        openModalBtn.onclick = () => {
+            if (!isAdm) return;
+            showModal(modalBg);
+            document.getElementById('modal-form').reset();
+        };
+        closeModalBtn.onclick = () => hideModal(modalBg);
+        modalBg.onclick = e => { if (e.target === modalBg) hideModal(modalBg); };
+
+        // Modal lógica (Detalhes)
+        const detailsModalBg = document.getElementById('details-modal-bg');
+        const closeDetailsModalBtn = document.getElementById('close-details-modal-btn');
+        const detailsList = document.getElementById('details-list');
+        const detailsTitle = document.getElementById('details-title');
+        function openDetailsModal(prod) {
+            const statusClass = getStatus(prod) + '-text';
+            detailsTitle.innerHTML = `<span class="${statusClass}">${prod.name || 'Detalhes do Produto'}</span>`;
+            detailsList.innerHTML = `
+                <li><span>Marca:</span> ${prod.brand || '-'}</li>
+                <li><span>Validade:</span> ${prod.expiry_date || '-'}</li>
+                <li><span>Código:</span> ${prod.code || '-'}</li>
+                <li><span>Tamanho:</span> ${prod.size || '-'}</li>
+                <li><span>Unidades:</span> ${prod.units ?? '-'}</li>
+                <li><span>Caixas:</span> ${prod.boxes ?? '-'}</li>
+                <li><span>Última Atualização:</span> ${prod.last_updated || '-'}</li>
+            `;
+                // Botão copiar informações
+                if (!document.getElementById('copy-info-btn')) {
+                    const copyBtn = document.createElement('button');
+                    copyBtn.id = 'copy-info-btn';
+                    copyBtn.textContent = 'Copiar Informações';
+                    copyBtn.style.marginTop = '10px';
+                    copyBtn.style.background = 'var(--accent2)';
+                    copyBtn.style.color = '#181c24';
+                    copyBtn.style.border = 'none';
+                    copyBtn.style.borderRadius = '8px';
+                    copyBtn.style.fontWeight = 'bold';
+                    copyBtn.style.fontSize = '1rem';
+                    copyBtn.style.padding = '10px 0';
+                    copyBtn.style.width = '100%';
+                    copyBtn.style.cursor = 'pointer';
+                    copyBtn.onclick = function(e) {
+                        e.stopPropagation();
+                        const info = `Nome: ${prod.name || '-'}\nMarca: ${prod.brand || '-'}\nValidade: ${prod.expiry_date || '-'}\nCódigo: ${prod.code || '-'}\nTamanho: ${prod.size || '-'}\nUnidades: ${prod.units ?? '-'}\nCaixas: ${prod.boxes ?? '-'}\nÚltima Atualização: ${prod.last_updated || '-'}`;
+                        navigator.clipboard.writeText(info).then(() => {
+                            copyBtn.textContent = 'Copiado!';
+                            setTimeout(() => { copyBtn.textContent = 'Copiar Informações'; }, 1200);
+                        });
+                    };
+                    document.getElementById('details-modal').appendChild(copyBtn);
                 }
-                checkAndRenderView();
-            });
+                else {
+                    const copyBtn = document.getElementById('copy-info-btn');
+                    copyBtn.onclick = function(e) {
+                        e.stopPropagation();
+                        const info = `Nome: ${prod.name || '-'}\nMarca: ${prod.brand || '-'}\nValidade: ${prod.expiry_date || '-'}\nCódigo: ${prod.code || '-'}\nTamanho: ${prod.size || '-'}\nUnidades: ${prod.units ?? '-'}\nCaixas: ${prod.boxes ?? '-'}\nÚltima Atualização: ${prod.last_updated || '-'}`;
+                        navigator.clipboard.writeText(info).then(() => {
+                            copyBtn.textContent = 'Copiado!';
+                            setTimeout(() => { copyBtn.textContent = 'Copiar Informações'; }, 1200);
+                        });
+                    };
+                    document.getElementById('details-modal').appendChild(copyBtn);
+                }
+            showModal(detailsModalBg);
+        }
+        closeDetailsModalBtn.onclick = () => hideModal(detailsModalBg);
+        detailsModalBg.onclick = e => { if (e.target === detailsModalBg) hideModal(detailsModalBg); };
+
+        // Modal lógica (Editar)
+        const editModalBg = document.getElementById('edit-modal-bg');
+        const closeEditModalBtn = document.getElementById('close-edit-modal-btn');
+        const deleteProductBtn = document.getElementById('delete-product-btn');
+        let currentEditId = null;
+        function openEditModal(prod) {
+            if (!isAdm) return;
+            currentEditId = prod.id;
+            document.getElementById('edit-product-name').value = prod.name || '';
+            document.getElementById('edit-product-brand').value = prod.brand || '';
+            document.getElementById('edit-product-expiry-date').value = prod.expiry_date || '';
+            document.getElementById('edit-product-code').value = prod.code || '';
+            document.getElementById('edit-product-size').value = prod.size || '';
+            document.getElementById('edit-product-units').value = prod.units || '';
+            document.getElementById('edit-product-boxes').value = prod.boxes || '';
+            showModal(editModalBg);
+            setTimeout(() => {
+                const modal = document.getElementById('edit-modal');
+                modal.style.height = 'auto';
+                modal.style.minHeight = 'unset';
+            }, 50);
+        }
+        window.openEditModalFromTable = function(id) {
+            const prod = products.find(p => p.id == id);
+            if (prod) openEditModal(prod);
+        };
+        closeEditModalBtn.onclick = () => hideModal(editModalBg);
+        editModalBg.onclick = e => { if (e.target === editModalBg) hideModal(editModalBg); };
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                hideModal(modalBg);
+                hideModal(editModalBg);
+                hideModal(detailsModalBg);
+            }
         });
-        document.getElementById('search-input').addEventListener('input', checkAndRenderView);
-        document.querySelector('#productModal .close-button').addEventListener('click', () => { document.getElementById('productModal').style.display = 'none'; });
-        document.getElementById('productModal').addEventListener('click', (event) => {
-            if (event.target.id === 'productModal') { document.getElementById('productModal').style.display = 'none'; }
-        });
-        window.addEventListener('resize', checkAndRenderView);
-        window.onload = checkAndRenderView;
+
+        document.getElementById('modal-form').onsubmit = async e => {
+            e.preventDefault();
+            if (!isAdm) return;
+            const name = document.getElementById('modal-product-name').value.trim();
+            const brand = document.getElementById('modal-product-brand').value.trim();
+            const expiry_date = document.getElementById('modal-product-expiry-date').value;
+            if (!name || !brand || !expiry_date) {
+                alert('Preencha Nome, Marca e Validade!');
+                return;
+            }
+            const product = {
+                name,
+                brand,
+                expiry_date,
+                code: document.getElementById('modal-product-code').value.trim() || null,
+                size: document.getElementById('modal-product-size').value.trim() || null,
+                units: document.getElementById('modal-product-units').value ? parseInt(document.getElementById('modal-product-units').value) : null,
+                boxes: document.getElementById('modal-product-boxes').value ? parseInt(document.getElementById('modal-product-boxes').value) : null
+            };
+            await addProduct(product);
+            hideModal(modalBg);
+            refreshProducts();
+        };
+
+        document.getElementById('edit-modal-form').onsubmit = async e => {
+            e.preventDefault();
+            if (!isAdm) return;
+            const name = document.getElementById('edit-product-name').value.trim();
+            const brand = document.getElementById('edit-product-brand').value.trim();
+            const expiry_date = document.getElementById('edit-product-expiry-date').value;
+            if (!name || !brand || !expiry_date) {
+                alert('Preencha Nome, Marca e Validade!');
+                return;
+            }
+            const product = {
+                name,
+                brand,
+                expiry_date,
+                code: document.getElementById('edit-product-code').value.trim() || null,
+                size: document.getElementById('edit-product-size').value.trim() || null,
+                units: document.getElementById('edit-product-units').value ? parseInt(document.getElementById('edit-product-units').value) : null,
+                boxes: document.getElementById('edit-product-boxes').value ? parseInt(document.getElementById('edit-product-boxes').value) : null
+            };
+            await updateProduct(currentEditId, product);
+            hideModal(editModalBg);
+            refreshProducts();
+        };
+
+        deleteProductBtn.onclick = async () => {
+            if (!isAdm) return;
+            if (confirm('Tem certeza que deseja deletar este produto?')) {
+                await deleteProduct(currentEditId);
+                hideModal(editModalBg);
+                refreshProducts();
+            }
+        };
+
+        document.getElementById('open-modal-btn').style.display = 'none';
+        updateAdmUI();
+        refreshProducts();
     </script>
 </body>
 </html>
